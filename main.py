@@ -10,7 +10,7 @@ Output: /output/<id>.out, else stdout, one answer per line.
 """
 
 from math import gcd, isqrt
-from os import listdir, makedirs
+from os import environ, listdir, makedirs
 from sys import stdin, stdout
 
 # Primes up to 251, grouped so each chunk product stays below
@@ -198,13 +198,15 @@ def _sigma(n, cache):
 
 
 def main():
+    input_dir = environ.get("MAKEFUN_INPUT_DIR", "/input")
+    output_dir = environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
-        names = [name for name in listdir("/input") if name.endswith(".in")]
+        names = [name for name in listdir(input_dir) if name.endswith(".in")]
     except OSError:
         names = []
     if names:
         name = names[0]
-        with open("/input/" + name, "rb") as fh:
+        with open(input_dir + "/" + name, "rb") as fh:
             data = fh.read()
     else:
         name = None
@@ -217,11 +219,11 @@ def main():
     out += "\n"
     if name is not None:
         try:
-            with open("/output/" + name[:-3] + ".out", "w") as fh:
+            with open(output_dir + "/" + name[:-3] + ".out", "w") as fh:
                 fh.write(out)
         except OSError:
-            makedirs("/output", exist_ok=True)
-            with open("/output/" + name[:-3] + ".out", "w") as fh:
+            makedirs(output_dir, exist_ok=True)
+            with open(output_dir + "/" + name[:-3] + ".out", "w") as fh:
                 fh.write(out)
     else:
         stdout.write(out)
